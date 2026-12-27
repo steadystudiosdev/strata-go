@@ -240,7 +240,13 @@ public final class AvatarRenderer {
         }
     }
 
-    private let showsNames: Bool
+    /// Whether name tags show over people's heads.
+    public var showsNames: Bool {
+        didSet {
+            guard showsNames != oldValue else { return }
+            for item in shown.values { item.tag.isEnabled = showsNames }
+        }
+    }
 
     /// Shows exactly these avatars: adds new ones, moves known ones, removes the rest.
     /// `animStates` holds each one's latest transform update flags, which say whether it is

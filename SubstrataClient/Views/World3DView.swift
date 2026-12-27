@@ -48,7 +48,12 @@ struct World3DView: View {
     @State private var photoMode = false
     @State private var capturing = false
     @State private var takenPhoto: TakenPhoto?
-    private var hidesControls: Bool { controlsHidden || photoMode }
+    /// Filming: the buttons can't be seen but still work, and nobody has a name tag, for a
+    /// clean screen recording. On throughout when a `FilmScript` plays. Not remembered, so the app never starts with no buttons in sight.
+    @State private var filming = FilmRunner.shared != nil
+    /// Faded out and taking no touches. While filming the buttons stay in reach even when idle,
+    /// so the first tap after a pause does what it should.
+    private var hidesControls: Bool { (controlsHidden && !filming) || photoMode }
     @State private var dragStart: (yaw: Float, pitch: Float)?
     @State private var zoomStart: Float?
     @State private var showsFailures = false
@@ -281,12 +286,32 @@ struct World3DView: View {
         withAnimation(.snappy) { showsChat = open }
     }
 
-    private func note(_ text: String) {
+    private func note(_ text: String, for seconds: Double = 2.5) {
+        // Nothing pops up over a scripted shot.
+        guard FilmRunner.shared == nil else { return }
         withAnimation { useNote = text }
         Task {
-            try? await Task.sleep(for: .seconds(2.5))
+            try? await Task.sleep(for: .seconds(seconds))
             withAnimation { if useNote == text { useNote = nil } }
         }
+    }
+
+    /// Hides the buttons for filming, or brings them back.
+    private func setFilming(_ on: Bool) {
+        filming = on
+        scene.showsNames = !on
+        guard on else { return }
+        withAnimation(.snappy) { showsSettings = false }
+        note("Buttons hidden, but they still work. Tap the top left corner for Settings.", for: 5)
+    }
+
+    /// Hands this view to the film script, if the app was launched with one.
+    private func attachFilm() {
+        guard let film = FilmRunner.shared else { return }
+        scene.showsNames = false
+        film.attach(.init(scene: scene, session: session,
+                          isReady: { walking && !held && loadingProgress == nil && session.state == .connected },
+                          go: { go(to: $0) }, board: { board($0) }, leave: { leaveVehicle() }))
     }
 
     private func startWalking() {
@@ -427,7 +452,7 @@ struct World3DView: View {
         .overlay {
             if walking && !arMode {
                 GeometryReader { geometry in
-                    MoveArea(scene: scene, onTap: tapped)
+                    MoveArea(scene: scene, onTap: tapped, showsRing: !filming)
                         .frame(width: geometry.size.width / 2, height: geometry.size.height)
                 }
                 .ignoresSafeArea()
@@ -475,6 +500,7 @@ struct World3DView: View {
             // benchmark runs for minutes on its own; don't let the phone lock meanwhile.
             UIApplication.shared.isIdleTimerDisabled = !waitsForLogin || BenchmarkConfig.current != nil
             refresh()
+            if playMode { attachFilm() }
             Task { await RenderScale.logDrawable() }
             if let config = BenchmarkConfig.current, scene.benchmark == nil {
                 scene.benchmark = BenchmarkRunner(config: config, scene: scene, host: session.connectedHost,
@@ -546,7 +572,7 @@ struct World3DView: View {
             }
         }.padding(controlInsets) }
         .overlay(alignment: .top) { Group { if !arMode {
-            if walking, talkingTo == nil, !photoMode, let bot = session.nearbyBot, useNote == nil {
+            if walking, talkingTo == nil, !photoMode, !filming, let bot = session.nearbyBot, useNote == nil {
                 Button {
                     talk(to: bot)
                 } label: {
@@ -560,7 +586,7 @@ struct World3DView: View {
                 .padding(.top, 12)
                 .transition(.opacity)
             }
-            if let status = scene.rideStatus, scene.riding != nil, useNote == nil {
+            if !filming, let status = scene.rideStatus, scene.riding != nil, useNote == nil {
                 Text(status)
                     .font(.callout.monospacedDigit())
                     .padding(.horizontal, 14).padding(.vertical, 8)
@@ -587,6 +613,7 @@ struct World3DView: View {
                     .padding(.bottom, playMode ? Self.cornerGap.jump : 24)
                     // Out of the way of a conversation with an AI avatar.
                     .idleHidden(hidesControls || talkingTo != nil)
+                    .unseen(filming)
             } else {
                 HStack(spacing: 8) {
                     GestureButton()
@@ -600,6 +627,7 @@ struct World3DView: View {
                     .font(.callout)
                 }
                 .padding(playMode ? Self.cornerGap.jump : 16)
+                .unseen(filming)
             }
         } }.padding(playMode ? cornerInsets : controlInsets) }
         .overlay(alignment: .leading) { Group { if !arMode {
@@ -615,6 +643,7 @@ struct World3DView: View {
             if playMode && !arMode {
                 if showsSettings {
                     SettingsWindow(showsDiagnostics: $showsDiagnostics,
+                                   hidesButtons: Binding(get: { filming }, set: { setFilming($0) }),
                                    canOpenAR: ARWorldView.isSupported,
                                    close: { withAnimation(.snappy) { showsSettings = false } },
                                    openTuning: { showsSettings = false; withAnimation(.snappy) { showsLighting = true } },
@@ -638,6 +667,7 @@ struct World3DView: View {
                     }
                     .padding(Self.cornerGap.settings)
                     .idleHidden(hidesControls)
+                    .unseen(filming)
                 }
             }
         }.padding(cornerInsets) }
@@ -654,12 +684,13 @@ struct World3DView: View {
                     MiniMap(teleport: teleport(to:))
                         .padding(Self.cornerGap.miniMap)
                         .idleHidden(hidesControls)
+                        .unseen(filming)
                 }
             }
         }.padding(cornerInsets) }
         .overlay(alignment: .bottom) { Group {
             if playMode && walking && !arMode && !showsChat {
-                RadialMenu(firstPerson: scene.firstPerson, canOpenAR: ARWorldView.isSupported,
+                RadialMenu(firstPerson: scene.firstPerson, canOpenAR: ARWorldView.isSupported, filming: filming,
                            camera: { scene.setFirstPerson(!scene.firstPerson) },
                            orbit: stopWalking,
                            summon: summon,
@@ -694,7 +725,7 @@ struct World3DView: View {
         }
         .overlay { Group {
             if arMode {
-                ARWorldView(scene: arScene, close: closeAR)
+                ARWorldView(scene: arScene, filming: filming, close: closeAR)
             }
         }.padding(controlInsets) }
         .overlay {
@@ -1251,9 +1282,15 @@ final class World3DScene {
                      gestures: [UID: AvatarGesture] = [:], globalTime: Double? = nil, own: UID? = nil) {
         guard let avatars else { return }
         if avatars.own != own { avatars.own = own }
+        avatars.showsNames = showsNames
         avatars.update(list, animStates: animStates, gestures: gestures, globalTime: globalTime)
         if avatarCount != avatars.count { avatarCount = avatars.count }
         if gestureNotes != avatars.gestureNotes { gestureNotes = avatars.gestureNotes }
+    }
+
+    /// Off while filming: no name tags over anyone.
+    @ObservationIgnored var showsNames = true {
+        didSet { avatars?.showsNames = showsNames }
     }
 
     func animateAvatars(_ delta: TimeInterval) {
@@ -1507,6 +1544,8 @@ final class World3DScene {
     /// How the bike's handlebars have turned from rest (model space), for the rider's hands.
     @ObservationIgnored private var bikeGripTurn: simd_float4x4?
     @ObservationIgnored private(set) var hoverCar: HoverCarMotion?
+    /// How far round from behind the camera films a ride from, radians (`FilmScript` side).
+    @ObservationIgnored var filmSide: Float = 0
     /// What riding is doing, shown while riding: speed, or why we aren't moving.
     private(set) var rideStatus: String?
     @ObservationIgnored private var sinceRideStatus: TimeInterval = 0
@@ -1573,6 +1612,9 @@ final class World3DScene {
         pitch = 0.3
         distance = 7
     }
+
+    /// Whether `uid` has been placed in the scene.
+    func isDrawn(_ uid: UID) -> Bool { renderer?.placement(of: uid) != nil }
 
     /// Summons a vehicle in front of us, as desktop's vehicle buttons do.
     func summon(_ vehicle: SummonedVehicle, session: WorldSession) -> WorldSession.Summoning {
@@ -1747,7 +1789,7 @@ final class World3DScene {
         }
         if let travel, device.look == .zero, simd_length(travel) > 0.5 {
             // Swing round behind as it turns, unless we're looking about.
-            let behind = Float(atan2(travel.y, travel.x)) - .pi / 2
+            let behind = Float(atan2(travel.y, travel.x)) - .pi / 2 + filmSide
             let gap = remainder(behind - yaw, 2 * .pi)
             yaw += gap * min(1, Float(dt) * follow)
         }
@@ -1905,7 +1947,7 @@ final class World3DScene {
         ownUID = session.handshake?.clientAvatarUID
         // A game controller or keyboard, as on desktop.
         guard player != nil else { return }
-        let device = gameInput.read()
+        let device = FilmRunner.shared?.frame(delta, scene: self) ?? gameInput.read()
         if riding != nil {
             stepRide(delta, session: session, device: device)
             return

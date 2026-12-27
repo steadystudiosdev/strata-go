@@ -1,0 +1,9 @@
+# Jawningtons from the water, then up the boathouse deck.
+go sub://substrata.info/GutterSam/Jawningtons?x=-8.2&y=-29.9&z=3.42&heading=72.6
+fly on; aim 72.6 -4; wait 1
+clip 16-jawningtons
+cruise 5; stick 1 0 1.5; look -3 0 2; wait 10; cut
+go sub://substrata.info/GutterSam/Home?x=-2.9&y=243.9&z=4.3&heading=204.3
+view first; aim 204.3 0; wait 1
+clip 17-boathouse
+stick 0.35 0 1; wait 10; cut

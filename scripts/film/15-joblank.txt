@@ -1,0 +1,5 @@
+# In low over the water to joblank's Venice.
+go sub://substrata.info/joblank?x=171.3&y=-124.1&z=38.44&heading=221.9
+fly on; aim 221.9 -12; wait 1
+clip 15-joblank
+cruise 9; stick 1 0 1.5; wait 12; cut

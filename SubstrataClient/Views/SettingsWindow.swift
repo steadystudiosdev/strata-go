@@ -8,6 +8,8 @@ import SafariServices
 struct SettingsWindow: View {
     @EnvironmentObject private var session: WorldSession
     @Binding var showsDiagnostics: Bool
+    /// The buttons over the world, out of sight but working, for filming the screen.
+    @Binding var hidesButtons: Bool
     @AppStorage(BiometricUnlock.settingKey) private var unlockWithBiometrics = true
     let canOpenAR: Bool
     let close: () -> Void
@@ -68,6 +70,7 @@ struct SettingsWindow: View {
             account
             Divider()
             Toggle("Show diagnostics", isOn: $showsDiagnostics)
+            Toggle("Hide buttons for filming", isOn: $hidesButtons)
             if BiometricUnlock.isAvailable {
                 Toggle("\(BiometricUnlock.name) to log in", isOn: $unlockWithBiometrics)
             }

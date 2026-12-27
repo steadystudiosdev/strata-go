@@ -1,0 +1,5 @@
+# Out from the hill at parcel 1400, over the river to the city.
+go sub://substrata.info/?x=-860.3&y=-26.7&z=147.04&heading=2.5
+fly on; aim 2.5 -14; wait 1
+clip 06-city
+cruise 14; stick 1 0 1.5; wait 12; cut

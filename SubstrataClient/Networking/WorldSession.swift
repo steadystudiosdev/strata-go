@@ -1183,14 +1183,20 @@ final class WorldSession: ObservableObject {
         case notLoggedIn
     }
 
+    /// The last vehicle of that kind we summoned, unless someone else is driving it.
+    func summoned(_ vehicle: SummonedVehicle) -> UID? {
+        guard let user = loggedInUser else { return nil }
+        let drivenByOthers = Set(world.avatarVehicles.filter { $0.key != handshake?.clientAvatarUID && $0.value.seat == 0 }.map(\.value.vehicle))
+        let mine = world.objects.values.filter { vehicle.isSummoned($0, by: user.userID) && !drivenByOthers.contains($0.uid) }
+        return mine.max(by: { $0.uid.value < $1.uid.value })?.uid
+    }
+
     /// Summons a vehicle in front of us, as upstream `summonBike` and friends: the last one of
     /// that kind we summoned (not being driven by someone else) jumps here, or else the
     /// server is asked to make a new one.
     func summon(_ vehicle: SummonedVehicle, eyes: SIMD3<Double>, heading: Double) -> Summoning {
-        guard let user = loggedInUser else { return .notLoggedIn }
-        let drivenByOthers = Set(world.avatarVehicles.filter { $0.key != handshake?.clientAvatarUID && $0.value.seat == 0 }.map(\.value.vehicle))
-        let mine = world.objects.values.filter { vehicle.isSummoned($0, by: user.userID) && !drivenByOthers.contains($0.uid) }
-        if let existing = mine.max(by: { $0.uid.value < $1.uid.value }) {
+        guard loggedInUser != nil else { return .notLoggedIn }
+        if let uid = summoned(vehicle), let existing = world.objects[uid] {
             let t = vehicle.transform(eyes: eyes, heading: heading)
             world.summon(existing.uid, position: t.position, axis: t.axis, angle: t.angle)
             worldChanged()

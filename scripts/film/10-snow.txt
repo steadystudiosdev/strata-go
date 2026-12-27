@@ -1,0 +1,13 @@
+# The Chute: through the START gate, carving, then a 360 with a grab and a backflip.
+go sub://substrata.info/?x=-1147.8&y=1573.9&z=182.63&heading=179.9
+ride snowboard; wait 1; distance 6 0
+clip 10-start-gate
+stick 1 0 1; wait 5; cut
+clip 11-carve
+side 20
+stick 0.6 0.8 0.6; wait 1.8; stick 0.6 -0.8 0.6; wait 1.8; stick 0.6 0.8 0.6; wait 1.8; stick 0.6 -0.8 0.6; wait 1.8; cut
+side 60; stick 1 0 0.5; wait 1.5
+clip 12-spin
+jump 0.7; spin; grab 0.6; wait 2.5; cut
+clip 01-backflip
+jump 0.7; backflip; wait 3; cut

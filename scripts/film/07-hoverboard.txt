@@ -1,0 +1,7 @@
+# Kick push along the road, then a kickflip seen from the side.
+settle; aim 90; ride hoverboard; wait 1; distance 5 0
+clip 07-hover-push
+stick 1; wait 7; cut
+side 70; wait 2
+clip 08-kickflip
+jump 0.6; kickflip; wait 3; cut

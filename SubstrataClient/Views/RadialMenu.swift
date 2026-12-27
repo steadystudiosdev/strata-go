@@ -10,6 +10,8 @@ struct RadialMenu: View {
     @EnvironmentObject private var session: WorldSession
     let firstPerson: Bool
     let canOpenAR: Bool
+    /// Filming: the button can't be seen until it is tapped open.
+    let filming: Bool
     /// Switches between first and third person.
     let camera: () -> Void
     /// Stops walking, for the 3D orbit view around the world.
@@ -42,6 +44,7 @@ struct RadialMenu: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel(open ? "Close Actions" : "Actions")
+            .unseen(filming && !open)
         }
     }
 

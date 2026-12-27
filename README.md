@@ -12,7 +12,7 @@ Strata Go is a native iPhone and iPad client (with Apple Vision Pro to follow) f
 - Other people's avatars, chat, a people list, and in-world bots marked apart from real people.
 - Walking, flying, vehicles (including the bike) and the monorail.
 - AR on a table or life size around you (iPhone and iPad with a camera).
-- Settings for avatars, photo mode, and automatic heat management (baked lighting and a lower render resolution when the phone gets warm).
+- Settings for avatars, photo mode, hiding the buttons while filming the screen, and automatic heat management (baked lighting and a lower render resolution when the phone gets warm).
 
 ## Tech breakdown
 
@@ -51,6 +51,7 @@ And these schemes:
 - `SubstrataClient/Networking`: `WorldSession`, the SwiftUI-facing wrapper around a connection and the logged-in account
 - `SubstrataClient/Accounts`: saved logins (Keychain) and Face ID unlock
 - `SubstrataClient/Views`: SwiftUI screens, including the 3D view (`World3DView`), AR (`ARWorldView`), map, chat and controls
+- `SubstrataClient/Film`: scripted shots for promo videos (`-SubstrataFilm`), played with `scripts/film.sh`; the shots are in `scripts/film`
 - `SubstrataClient/Benchmark`: the on-device benchmark mode used by `scripts/device-bench.sh`
 - `SubstrataClientTests`: app tests
 - `Packages/SubstrataKit`: everything below the UI, one library per layer:

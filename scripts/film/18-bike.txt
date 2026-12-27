@@ -1,0 +1,5 @@
+# The bike jump.
+go sub://substrata.info/?x=63.1&y=981.6&z=3.34&heading=267.2
+ride bike; wait 1; distance 6 0
+clip 18-bike
+gas on; wait 8; cut; gas off

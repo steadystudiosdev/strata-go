@@ -1,0 +1,5 @@
+# Off the beach and out over the sea.
+go sub://substrata.info/?x=-55&y=-191.7&z=1.7&heading=235.8
+ride hoverboard; wait 1; distance 6 0; side 25
+clip 09-hover-water
+stick 1; wait 12; cut

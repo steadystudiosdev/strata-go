@@ -1,0 +1,4 @@
+# Off the plaza and up over the city.
+settle; aim 90; distance 5 0; wait 1
+clip 05-takeoff
+fly on; rise 0.6; cruise 9; stick 0.6 0 1.5; look 6 0 2; wait 10; cut

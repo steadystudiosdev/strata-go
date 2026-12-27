@@ -16,6 +16,8 @@ import SubstrataRender
 struct ARWorldView: View {
     @EnvironmentObject private var session: WorldSession
     let scene: ARWorldScene
+    /// The buttons can't be seen but still work, for filming the screen.
+    let filming: Bool
     /// Back to the 3D view.
     let close: () -> Void
     @AppStorage("arAreaKind") private var kindName = TabletopArea.Kind.parcel.rawValue
@@ -36,11 +38,12 @@ struct ARWorldView: View {
             .gesture(resize.simultaneously(with: turn))
             .overlay(alignment: .top) {
                 VStack(spacing: 10) {
-                    topBar
+                    topBar.unseen(filming)
                     if showsSpaceNote { spaceNote.transition(.move(edge: .top).combined(with: .opacity)) }
                 }
             }
-            .overlay(alignment: .bottom) { hint }
+            // Filming, only until the world stands on its surface.
+            .overlay(alignment: .bottom) { if !filming || !scene.anchored { hint } }
             .onAppear {
                 refresh(rebuild: true)
                 scene.findSurface(lifeSize: kind.isLifeSize)

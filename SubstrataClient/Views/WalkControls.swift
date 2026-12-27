@@ -29,6 +29,8 @@ struct MoveArea: View {
     let scene: World3DScene
     /// A tap, in the area's own coordinates (the same as the 3D view's).
     let onTap: (CGPoint) -> Void
+    /// Off while filming: the stick works the same with nothing drawn.
+    var showsRing = true
     var radius: CGFloat = 60
     @State private var origin: CGPoint?
     @State private var knob: CGSize = .zero
@@ -42,7 +44,7 @@ struct MoveArea: View {
         Color.clear
             .contentShape(Rectangle())
             .overlay(alignment: .topLeading) {
-                if let origin {
+                if let origin, showsRing {
                     ZStack {
                         Circle()
                             .strokeBorder(.white.opacity(sprinting ? 0.6 : 0.3), lineWidth: 2)
@@ -527,6 +529,12 @@ extension View {
     /// Fades out and lets touches through while `hidden`.
     func idleHidden(_ hidden: Bool) -> some View {
         opacity(hidden ? 0 : 1).allowsHitTesting(!hidden)
+    }
+
+    /// Too faint to see while `unseen`, but still there to touch. SwiftUI gives a view at
+    /// opacity 0 no touches, so this keeps about a hundredth.
+    func unseen(_ unseen: Bool) -> some View {
+        opacity(unseen ? 0.011 : 1)
     }
 }
 #endif
