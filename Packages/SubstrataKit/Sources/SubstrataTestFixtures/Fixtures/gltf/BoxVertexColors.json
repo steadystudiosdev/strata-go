@@ -1,0 +1,3 @@
+{"ok": true, "materials": [
+{"colour": ["3f4ccccd","3f4ccccd","3f4ccccd"], "alpha": "3f800000", "roughness": "3f7d70a4", "metallic": "3dcccccd", "emissive": ["00000000","00000000","00000000"], "doubleSided": false, "colourTexture": null, "metallicRoughnessTexture": null, "emissiveTexture": null, "normalTexture": null}
+]}

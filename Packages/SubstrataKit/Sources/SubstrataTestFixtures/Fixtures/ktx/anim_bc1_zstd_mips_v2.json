@@ -1,0 +1,33 @@
+{
+ "dataSHA256": "f62f169f77fc8b46033d6151430d7ab366ea3b80bf46a4ce33454a1faee11825",
+ "dataSize": 552,
+ "format": "bc1RGBsRGB",
+ "frameCount": 3,
+ "frameDuration": 0.1,
+ "frameSize": 184,
+ "height": 16,
+ "levels": [
+  {
+   "offset": 0,
+   "size": 128
+  },
+  {
+   "offset": 128,
+   "size": 32
+  },
+  {
+   "offset": 160,
+   "size": 8
+  },
+  {
+   "offset": 168,
+   "size": 8
+  },
+  {
+   "offset": 176,
+   "size": 8
+  }
+ ],
+ "ok": true,
+ "width": 16
+}

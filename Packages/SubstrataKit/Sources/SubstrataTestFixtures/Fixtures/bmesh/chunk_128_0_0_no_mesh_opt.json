@@ -1,0 +1,56 @@
+{
+ "ok": true,
+ "attributes": [
+  {
+   "type": 0,
+   "componentType": 0,
+   "offset": 0
+  },
+  {
+   "type": 1,
+   "componentType": 5,
+   "offset": 12
+  },
+  {
+   "type": 3,
+   "componentType": 1,
+   "offset": 16
+  },
+  {
+   "type": 8,
+   "componentType": 4,
+   "offset": 20
+  }
+ ],
+ "batches": [
+  {
+   "indicesStart": 0,
+   "numIndices": 18198,
+   "materialIndex": 0
+  },
+  {
+   "indicesStart": 18198,
+   "numIndices": 24,
+   "materialIndex": 1
+  }
+ ],
+ "indexType": 3,
+ "indexDataSize": 36444,
+ "indexDataSHA256": "eed6fe9f7af32852886201f53c4213862a83d4399f9eb7b726dee5eeb3e642f1",
+ "vertexDataSize": 248520,
+ "vertexDataSHA256": "985081be747d35384d729f30062cbab7a21def0b140ce0e3c40a04315f244752",
+ "aabbMin": [
+  1.1731197834014893,
+  0.0,
+  -3.7902750968933105
+ ],
+ "aabbMax": [
+  41.30976486206055,
+  67.02935028076172,
+  9.901599884033203
+ ],
+ "uv0Scale": 1.0,
+ "uv1Scale": 1.0,
+ "hasAnimation": false,
+ "valid": true
+}

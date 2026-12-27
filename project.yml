@@ -1,0 +1,125 @@
+name: SubstrataClient
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    iOS: "18.0"
+    visionOS: "2.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    # Change this to an id of your own to put the app on a device (the scripts read it too).
+    APP_BUNDLE_ID: com.example.stratago
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "0.1.3"
+    CURRENT_PROJECT_VERSION: "1"
+
+# Everything below the UI lives in this local package, shared by both app targets.
+packages:
+  SubstrataKit:
+    path: Packages/SubstrataKit
+
+targets:
+  # iPhone and iPad.
+  SubstrataClient:
+    type: application
+    platform: iOS
+    sources:
+      - SubstrataClient
+    dependencies:
+      - package: SubstrataKit
+        product: SubstrataProtocol
+      - package: SubstrataKit
+        product: SubstrataNet
+      - package: SubstrataKit
+        product: SubstrataWorld
+      - package: SubstrataKit
+        product: SubstrataAssets
+      - package: SubstrataKit
+        product: SubstrataRender
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID)
+        TARGETED_DEVICE_FAMILY: "1,2"   # 1 = iPhone, 2 = iPad
+        # The name under the icon on the home screen.
+        INFOPLIST_KEY_CFBundleDisplayName: "Strata Go"
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.social-networking
+        # Export compliance for TestFlight and the App Store: the only encryption is the
+        # system's TLS (Network.framework) and SHA-256 for cache file names, which is exempt.
+        # Saying so here skips the question on every upload.
+        INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents: YES
+        # The app's Documents folder shows in Files (and takes files copied over USB), so
+        # avatar files and test files can be dropped onto the device.
+        # AR (tabletop and life-size modes) shows the camera.
+        INFOPLIST_KEY_NSCameraUsageDescription: "The camera shows the world in AR, on a table or around you."
+        INFOPLIST_KEY_NSFaceIDUsageDescription: "Face ID keeps you logged in, without anyone else picking up your phone getting in as you."
+        INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription: "Photos you take in the world can be saved to your photo library."
+        INFOPLIST_KEY_UIFileSharingEnabled: YES
+        INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace: YES
+        # iPhone is landscape from launch: the launch screen, login, loading and the world.
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: "UIInterfaceOrientationLandscapeRight UIInterfaceOrientationLandscapeLeft"
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        GENERATE_INFOPLIST_FILE: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+
+  # Apple Vision Pro. Same sources as the iOS app; it has no visionOS-only UI yet.
+  SubstrataClientVision:
+    type: application
+    platform: visionOS
+    sources:
+      - SubstrataClient
+    dependencies:
+      - package: SubstrataKit
+        product: SubstrataProtocol
+      - package: SubstrataKit
+        product: SubstrataNet
+      - package: SubstrataKit
+        product: SubstrataWorld
+      - package: SubstrataKit
+        product: SubstrataAssets
+      - package: SubstrataKit
+        product: SubstrataRender
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID)
+        INFOPLIST_KEY_CFBundleDisplayName: "Strata Go"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents: YES
+        INFOPLIST_KEY_NSFaceIDUsageDescription: "Optic ID keeps you logged in, without anyone else getting in as you."
+
+  SubstrataClientTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - SubstrataClientTests
+    dependencies:
+      - target: SubstrataClient
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+
+schemes:
+  SubstrataClient:
+    build:
+      targets:
+        SubstrataClient: all
+    test:
+      targets:
+        - SubstrataClientTests
+    profile:
+      config: Release
+  # For measuring frame rate on a device: Debug Swift runs voxel meshing and lightmap
+  # decoding many times slower, which starves the renderer.
+  SubstrataClient (Release):
+    build:
+      targets:
+        SubstrataClient: all
+    run:
+      config: Release
+    profile:
+      config: Release
+  SubstrataClientVision:
+    build:
+      targets:
+        SubstrataClientVision: all

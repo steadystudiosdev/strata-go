@@ -1,0 +1,46 @@
+{
+ "ok": true,
+ "attributes": [
+  {
+   "type": 0,
+   "componentType": 0,
+   "offset": 0
+  },
+  {
+   "type": 1,
+   "componentType": 5,
+   "offset": 12
+  },
+  {
+   "type": 3,
+   "componentType": 0,
+   "offset": 16
+  }
+ ],
+ "batches": [
+  {
+   "indicesStart": 0,
+   "numIndices": 4968,
+   "materialIndex": 0
+  }
+ ],
+ "indexType": 3,
+ "indexDataSize": 9936,
+ "indexDataSHA256": "c1d8d443bccbbec1cb3dab06d4c90a30111f5b23d5a0fce512586bdb57f3bc9e",
+ "vertexDataSize": 22152,
+ "vertexDataSHA256": "1d289c6b44089a71a73fd801eae0599dea2c2980ef6e11fee6c4ee178773262e",
+ "aabbMin": [
+  -0.25,
+  -0.25,
+  -0.5
+ ],
+ "aabbMax": [
+  0.25,
+  0.25,
+  0.5
+ ],
+ "uv0Scale": 1.0,
+ "uv1Scale": 1.0,
+ "hasAnimation": false,
+ "valid": true
+}

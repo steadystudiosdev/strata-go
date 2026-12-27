@@ -1,0 +1,383 @@
+#usda 1.0
+(
+    defaultPrim = "Root"
+    metersPerUnit = 1
+    upAxis = "Y"
+)
+
+# The materials for objects that snow lies on (SnowMaterial.swift), as MaterialX shader graphs
+# on RealityKit's lit PBR surface. After the snow in upstream's phong_frag_shader:
+#
+#   base colour = mix(colour texture (uv0 * TextureScale) * Tint, snow picture, where it faces up)
+#
+# The snow picture has the drifts' light and shade in it already. SnowCutOut is for solid parts
+# whose picture has alpha (leaves, fences): giving a graph an opacity at all makes RealityKit
+# draw it as a see-through surface, so everything else uses SnowOpaque, which has none.
+def Xform "Root"
+{
+    def Material "SnowOpaque"
+    {
+        asset inputs:BaseColorTexture
+        asset inputs:SnowTexture
+        color3f inputs:Tint = (1, 1, 1)
+        float2 inputs:TextureScale = (1, 1)
+        float inputs:Roughness = 0.5
+        float inputs:Metallic = 0
+        float inputs:SnowAmount = 1
+        token outputs:mtlx:surface.connect = </Root/SnowOpaque/Surface.outputs:out>
+        token outputs:realitykit:vertex
+
+        def Shader "UV0"
+        {
+            uniform token info:id = "ND_texcoord_vector2"
+            int inputs:index = 0
+            float2 outputs:out
+        }
+
+        def Shader "ScaledUV0"
+        {
+            uniform token info:id = "ND_multiply_vector2"
+            float2 inputs:in1.connect = </Root/SnowOpaque/UV0.outputs:out>
+            float2 inputs:in2.connect = </Root/SnowOpaque.inputs:TextureScale>
+            float2 outputs:out
+        }
+
+        def Shader "Colour"
+        {
+            uniform token info:id = "ND_image_color4"
+            asset inputs:file.connect = </Root/SnowOpaque.inputs:BaseColorTexture>
+            float2 inputs:texcoord.connect = </Root/SnowOpaque/ScaledUV0.outputs:out>
+            string inputs:uaddressmode = "periodic"
+            string inputs:vaddressmode = "periodic"
+            color4f outputs:out
+        }
+
+        def Shader "ColourChannels"
+        {
+            uniform token info:id = "ND_separate4_color4"
+            color4f inputs:in.connect = </Root/SnowOpaque/Colour.outputs:out>
+            float outputs:outr
+            float outputs:outg
+            float outputs:outb
+            float outputs:outa
+        }
+
+        def Shader "ColourRGB"
+        {
+            uniform token info:id = "ND_combine3_color3"
+            float inputs:in1.connect = </Root/SnowOpaque/ColourChannels.outputs:outr>
+            float inputs:in2.connect = </Root/SnowOpaque/ColourChannels.outputs:outg>
+            float inputs:in3.connect = </Root/SnowOpaque/ColourChannels.outputs:outb>
+            color3f outputs:out
+        }
+
+        def Shader "Tinted"
+        {
+            uniform token info:id = "ND_multiply_color3"
+            color3f inputs:in1.connect = </Root/SnowOpaque/ColourRGB.outputs:out>
+            color3f inputs:in2.connect = </Root/SnowOpaque.inputs:Tint>
+            color3f outputs:out
+        }
+
+        # Snow lies where the surface faces up, as upstream: from a normal 0.56 upwards to
+        # solid at 0.6 (Y is up in the scene).
+        def Shader "WorldNormal"
+        {
+            uniform token info:id = "ND_normal_vector3"
+            string inputs:space = "world"
+            vector3f outputs:out
+        }
+
+        def Shader "FacingUp"
+        {
+            uniform token info:id = "ND_dotproduct_vector3"
+            vector3f inputs:in1.connect = </Root/SnowOpaque/WorldNormal.outputs:out>
+            vector3f inputs:in2 = (0, 1, 0)
+            float outputs:out
+        }
+
+        def Shader "SnowEdge"
+        {
+            uniform token info:id = "ND_smoothstep_float"
+            float inputs:in.connect = </Root/SnowOpaque/FacingUp.outputs:out>
+            float inputs:low = 0.56
+            float inputs:high = 0.6
+            float outputs:out
+        }
+
+        def Shader "Snow"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/SnowOpaque/SnowEdge.outputs:out>
+            float inputs:in2.connect = </Root/SnowOpaque.inputs:SnowAmount>
+            float outputs:out
+        }
+
+        # Where on the snow picture this is: it repeats every 24 m over the scene's ground.
+        def Shader "WorldPosition"
+        {
+            uniform token info:id = "ND_position_vector3"
+            string inputs:space = "world"
+            vector3f outputs:out
+        }
+
+        def Shader "SnowU"
+        {
+            uniform token info:id = "ND_dotproduct_vector3"
+            vector3f inputs:in1.connect = </Root/SnowOpaque/WorldPosition.outputs:out>
+            vector3f inputs:in2 = (0.0416666667, 0, 0)
+            float outputs:out
+        }
+
+        def Shader "SnowV"
+        {
+            uniform token info:id = "ND_dotproduct_vector3"
+            vector3f inputs:in1.connect = </Root/SnowOpaque/WorldPosition.outputs:out>
+            vector3f inputs:in2 = (0, 0, 0.0416666667)
+            float outputs:out
+        }
+
+        def Shader "SnowUV"
+        {
+            uniform token info:id = "ND_combine2_vector2"
+            float inputs:in1.connect = </Root/SnowOpaque/SnowU.outputs:out>
+            float inputs:in2.connect = </Root/SnowOpaque/SnowV.outputs:out>
+            float2 outputs:out
+        }
+
+        def Shader "SnowColour"
+        {
+            uniform token info:id = "ND_image_color3"
+            asset inputs:file.connect = </Root/SnowOpaque.inputs:SnowTexture>
+            float2 inputs:texcoord.connect = </Root/SnowOpaque/SnowUV.outputs:out>
+            string inputs:uaddressmode = "periodic"
+            string inputs:vaddressmode = "periodic"
+            color3f outputs:out
+        }
+
+        def Shader "Snowy"
+        {
+            uniform token info:id = "ND_mix_color3"
+            color3f inputs:fg.connect = </Root/SnowOpaque/SnowColour.outputs:out>
+            color3f inputs:bg.connect = </Root/SnowOpaque/Tinted.outputs:out>
+            float inputs:mix.connect = </Root/SnowOpaque/Snow.outputs:out>
+            color3f outputs:out
+        }
+
+        def Shader "SnowyRoughness"
+        {
+            uniform token info:id = "ND_mix_float"
+            float inputs:fg = 0.6
+            float inputs:bg.connect = </Root/SnowOpaque.inputs:Roughness>
+            float inputs:mix.connect = </Root/SnowOpaque/Snow.outputs:out>
+            float outputs:out
+        }
+
+        def Shader "SnowyMetallic"
+        {
+            uniform token info:id = "ND_mix_float"
+            float inputs:fg = 0
+            float inputs:bg.connect = </Root/SnowOpaque.inputs:Metallic>
+            float inputs:mix.connect = </Root/SnowOpaque/Snow.outputs:out>
+            float outputs:out
+        }
+
+        def Shader "Surface"
+        {
+            uniform token info:id = "ND_realitykit_pbr_surfaceshader"
+            color3f inputs:baseColor.connect = </Root/SnowOpaque/Snowy.outputs:out>
+            float inputs:roughness.connect = </Root/SnowOpaque/SnowyRoughness.outputs:out>
+            float inputs:metallic.connect = </Root/SnowOpaque/SnowyMetallic.outputs:out>
+            token outputs:out
+        }
+    }
+
+    def Material "SnowCutOut"
+    {
+        asset inputs:BaseColorTexture
+        asset inputs:SnowTexture
+        color3f inputs:Tint = (1, 1, 1)
+        float2 inputs:TextureScale = (1, 1)
+        float inputs:Roughness = 0.5
+        float inputs:Metallic = 0
+        float inputs:OpacityScale = 1
+        float inputs:OpacityThreshold = 0
+        float inputs:SnowAmount = 1
+        token outputs:mtlx:surface.connect = </Root/SnowCutOut/Surface.outputs:out>
+        token outputs:realitykit:vertex
+
+        def Shader "UV0"
+        {
+            uniform token info:id = "ND_texcoord_vector2"
+            int inputs:index = 0
+            float2 outputs:out
+        }
+
+        def Shader "ScaledUV0"
+        {
+            uniform token info:id = "ND_multiply_vector2"
+            float2 inputs:in1.connect = </Root/SnowCutOut/UV0.outputs:out>
+            float2 inputs:in2.connect = </Root/SnowCutOut.inputs:TextureScale>
+            float2 outputs:out
+        }
+
+        def Shader "Colour"
+        {
+            uniform token info:id = "ND_image_color4"
+            asset inputs:file.connect = </Root/SnowCutOut.inputs:BaseColorTexture>
+            float2 inputs:texcoord.connect = </Root/SnowCutOut/ScaledUV0.outputs:out>
+            string inputs:uaddressmode = "periodic"
+            string inputs:vaddressmode = "periodic"
+            color4f outputs:out
+        }
+
+        def Shader "ColourChannels"
+        {
+            uniform token info:id = "ND_separate4_color4"
+            color4f inputs:in.connect = </Root/SnowCutOut/Colour.outputs:out>
+            float outputs:outr
+            float outputs:outg
+            float outputs:outb
+            float outputs:outa
+        }
+
+        def Shader "ColourRGB"
+        {
+            uniform token info:id = "ND_combine3_color3"
+            float inputs:in1.connect = </Root/SnowCutOut/ColourChannels.outputs:outr>
+            float inputs:in2.connect = </Root/SnowCutOut/ColourChannels.outputs:outg>
+            float inputs:in3.connect = </Root/SnowCutOut/ColourChannels.outputs:outb>
+            color3f outputs:out
+        }
+
+        def Shader "Tinted"
+        {
+            uniform token info:id = "ND_multiply_color3"
+            color3f inputs:in1.connect = </Root/SnowCutOut/ColourRGB.outputs:out>
+            color3f inputs:in2.connect = </Root/SnowCutOut.inputs:Tint>
+            color3f outputs:out
+        }
+
+        # Snow lies where the surface faces up, as upstream: from a normal 0.56 upwards to
+        # solid at 0.6 (Y is up in the scene).
+        def Shader "WorldNormal"
+        {
+            uniform token info:id = "ND_normal_vector3"
+            string inputs:space = "world"
+            vector3f outputs:out
+        }
+
+        def Shader "FacingUp"
+        {
+            uniform token info:id = "ND_dotproduct_vector3"
+            vector3f inputs:in1.connect = </Root/SnowCutOut/WorldNormal.outputs:out>
+            vector3f inputs:in2 = (0, 1, 0)
+            float outputs:out
+        }
+
+        def Shader "SnowEdge"
+        {
+            uniform token info:id = "ND_smoothstep_float"
+            float inputs:in.connect = </Root/SnowCutOut/FacingUp.outputs:out>
+            float inputs:low = 0.56
+            float inputs:high = 0.6
+            float outputs:out
+        }
+
+        def Shader "Snow"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/SnowCutOut/SnowEdge.outputs:out>
+            float inputs:in2.connect = </Root/SnowCutOut.inputs:SnowAmount>
+            float outputs:out
+        }
+
+        # Where on the snow picture this is: it repeats every 24 m over the scene's ground.
+        def Shader "WorldPosition"
+        {
+            uniform token info:id = "ND_position_vector3"
+            string inputs:space = "world"
+            vector3f outputs:out
+        }
+
+        def Shader "SnowU"
+        {
+            uniform token info:id = "ND_dotproduct_vector3"
+            vector3f inputs:in1.connect = </Root/SnowCutOut/WorldPosition.outputs:out>
+            vector3f inputs:in2 = (0.0416666667, 0, 0)
+            float outputs:out
+        }
+
+        def Shader "SnowV"
+        {
+            uniform token info:id = "ND_dotproduct_vector3"
+            vector3f inputs:in1.connect = </Root/SnowCutOut/WorldPosition.outputs:out>
+            vector3f inputs:in2 = (0, 0, 0.0416666667)
+            float outputs:out
+        }
+
+        def Shader "SnowUV"
+        {
+            uniform token info:id = "ND_combine2_vector2"
+            float inputs:in1.connect = </Root/SnowCutOut/SnowU.outputs:out>
+            float inputs:in2.connect = </Root/SnowCutOut/SnowV.outputs:out>
+            float2 outputs:out
+        }
+
+        def Shader "SnowColour"
+        {
+            uniform token info:id = "ND_image_color3"
+            asset inputs:file.connect = </Root/SnowCutOut.inputs:SnowTexture>
+            float2 inputs:texcoord.connect = </Root/SnowCutOut/SnowUV.outputs:out>
+            string inputs:uaddressmode = "periodic"
+            string inputs:vaddressmode = "periodic"
+            color3f outputs:out
+        }
+
+        def Shader "Snowy"
+        {
+            uniform token info:id = "ND_mix_color3"
+            color3f inputs:fg.connect = </Root/SnowCutOut/SnowColour.outputs:out>
+            color3f inputs:bg.connect = </Root/SnowCutOut/Tinted.outputs:out>
+            float inputs:mix.connect = </Root/SnowCutOut/Snow.outputs:out>
+            color3f outputs:out
+        }
+
+        def Shader "SnowyRoughness"
+        {
+            uniform token info:id = "ND_mix_float"
+            float inputs:fg = 0.6
+            float inputs:bg.connect = </Root/SnowCutOut.inputs:Roughness>
+            float inputs:mix.connect = </Root/SnowCutOut/Snow.outputs:out>
+            float outputs:out
+        }
+
+        def Shader "SnowyMetallic"
+        {
+            uniform token info:id = "ND_mix_float"
+            float inputs:fg = 0
+            float inputs:bg.connect = </Root/SnowCutOut.inputs:Metallic>
+            float inputs:mix.connect = </Root/SnowCutOut/Snow.outputs:out>
+            float outputs:out
+        }
+
+        def Shader "Opacity"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/SnowCutOut/ColourChannels.outputs:outa>
+            float inputs:in2.connect = </Root/SnowCutOut.inputs:OpacityScale>
+            float outputs:out
+        }
+
+        def Shader "Surface"
+        {
+            uniform token info:id = "ND_realitykit_pbr_surfaceshader"
+            color3f inputs:baseColor.connect = </Root/SnowCutOut/Snowy.outputs:out>
+            float inputs:roughness.connect = </Root/SnowCutOut/SnowyRoughness.outputs:out>
+            float inputs:metallic.connect = </Root/SnowCutOut/SnowyMetallic.outputs:out>
+            float inputs:opacity.connect = </Root/SnowCutOut/Opacity.outputs:out>
+            float inputs:opacityThreshold.connect = </Root/SnowCutOut.inputs:OpacityThreshold>
+            token outputs:out
+        }
+    }
+}

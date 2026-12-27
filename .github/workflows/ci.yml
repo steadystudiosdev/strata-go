@@ -1,0 +1,88 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    # One job does everything: separate jobs each pay for setup and are billed
+    # rounded up to a whole minute. macOS 26 (Xcode 26) also compiles the
+    # instanced drawing path, which older compilers skip.
+    name: Build and test
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      # The avatar, trees, sounds and some test files aren't in the repository.
+      - name: Download the third-party assets
+        run: scripts/fetch-assets.sh
+
+      # Fast feedback: the protocol and network layers build and test on the macOS
+      # host, no simulator needed. Includes the golden fixtures from upstream C++.
+      - name: Test SubstrataKit package
+        run: swift test --package-path Packages/SubstrataKit
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Pick an iPhone simulator
+        id: sim
+        # Newest iOS runtime on the runner, since the app needs iOS 18 or later.
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, re, sys
+          devices = json.load(sys.stdin)["devices"]
+          def version(key):
+              m = re.search(r"iOS-(\d+)-(\d+)", key)
+              return (int(m.group(1)), int(m.group(2))) if m else (0, 0)
+          for key in sorted((k for k in devices if ".iOS-" in k), key=version, reverse=True):
+              phones = [d for d in devices[key] if d["name"].startswith("iPhone")]
+              if phones and version(key) >= (18, 0):
+                  print(phones[0]["udid"]); break
+          ')
+          test -n "$UDID" || { echo "No iOS 18+ iPhone simulator found"; xcrun simctl list runtimes; exit 1; }
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+
+      - name: Build and test
+        run: |
+          set -o pipefail
+          xcodebuild test \
+            -project SubstrataClient.xcodeproj \
+            -scheme SubstrataClient \
+            -destination "id=${{ steps.sim.outputs.udid }}" \
+            CODE_SIGNING_ALLOWED=NO \
+            | tee xcodebuild.log
+
+      - name: Build for the Vision Pro simulator
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project SubstrataClient.xcodeproj \
+            -scheme SubstrataClientVision \
+            -destination "generic/platform=visionOS Simulator" \
+            CODE_SIGNING_ALLOWED=NO \
+            | tee xcodebuild-visionos.log
+
+      - name: Upload build logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xcodebuild-logs
+          path: |
+            xcodebuild.log
+            xcodebuild-visionos.log
+          if-no-files-found: ignore

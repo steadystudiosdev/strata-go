@@ -1,0 +1,71 @@
+{
+ "ok": true,
+ "attributes": [
+  {
+   "type": 0,
+   "componentType": 0,
+   "offset": 0
+  },
+  {
+   "type": 1,
+   "componentType": 5,
+   "offset": 12
+  },
+  {
+   "type": 3,
+   "componentType": 0,
+   "offset": 16
+  }
+ ],
+ "batches": [
+  {
+   "indicesStart": 0,
+   "numIndices": 156,
+   "materialIndex": 0
+  },
+  {
+   "indicesStart": 156,
+   "numIndices": 336,
+   "materialIndex": 1
+  },
+  {
+   "indicesStart": 492,
+   "numIndices": 36,
+   "materialIndex": 2
+  },
+  {
+   "indicesStart": 528,
+   "numIndices": 42,
+   "materialIndex": 3
+  },
+  {
+   "indicesStart": 570,
+   "numIndices": 6,
+   "materialIndex": 0
+  },
+  {
+   "indicesStart": 576,
+   "numIndices": 156,
+   "materialIndex": 1
+  }
+ ],
+ "indexType": 3,
+ "indexDataSize": 1464,
+ "indexDataSHA256": "c4783ac283896dbc0b622a6d4d240ae90b5f5e97696ab0448e61a5419c6501ff",
+ "vertexDataSize": 9864,
+ "vertexDataSHA256": "02d4e4d7721a1591d21f31f50bf9e57ebe5a19ae7cc1aedb0fd6008a5e93ed90",
+ "aabbMin": [
+  -0.8095490336418152,
+  -0.12943099439144135,
+  -0.0060591199435293674
+ ],
+ "aabbMax": [
+  1.8604601621627808,
+  3.733179807662964,
+  2.547110080718994
+ ],
+ "uv0Scale": 1.0,
+ "uv1Scale": 1.0,
+ "hasAnimation": false,
+ "valid": true
+}

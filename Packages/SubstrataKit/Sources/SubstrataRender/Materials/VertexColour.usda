@@ -1,0 +1,181 @@
+#usda 1.0
+(
+    defaultPrim = "Root"
+    metersPerUnit = 1
+    upAxis = "Y"
+)
+
+# The material for meshes with vertex colours (VertexColourMaterial.swift), as a MaterialX
+# shader graph on RealityKit's lit PBR surface. RealityKit's own materials ignore vertex
+# colours. After upstream's phong_frag_shader with VERT_COLOURS: the vertex colour multiplies
+# the surface colour. The mesh stores it already converted to linear (RealityMesh).
+#
+#   base colour = mix(colour texture (uv0 * TextureScale) * Tint, snow, SnowAmount where it
+#                 faces up) * vertex colour
+#
+# Upstream tints the snow by the vertex colour too, so this does.
+def Xform "Root"
+{
+    def Material "VertexColoured"
+    {
+        asset inputs:BaseColorTexture
+        color3f inputs:Tint = (1, 1, 1)
+        float2 inputs:TextureScale = (1, 1)
+        color3f inputs:Emission = (0, 0, 0)
+        float inputs:Roughness = 0.5
+        float inputs:Metallic = 0
+        float inputs:OpacityScale = 1
+        float inputs:OpacityThreshold = 0
+        float inputs:SnowAmount = 0
+        token outputs:mtlx:surface.connect = </Root/VertexColoured/Surface.outputs:out>
+        token outputs:realitykit:vertex
+
+        def Shader "UV0"
+        {
+            uniform token info:id = "ND_texcoord_vector2"
+            int inputs:index = 0
+            float2 outputs:out
+        }
+
+        def Shader "ScaledUV0"
+        {
+            uniform token info:id = "ND_multiply_vector2"
+            float2 inputs:in1.connect = </Root/VertexColoured/UV0.outputs:out>
+            float2 inputs:in2.connect = </Root/VertexColoured.inputs:TextureScale>
+            float2 outputs:out
+        }
+
+        def Shader "Colour"
+        {
+            uniform token info:id = "ND_image_color4"
+            asset inputs:file.connect = </Root/VertexColoured.inputs:BaseColorTexture>
+            float2 inputs:texcoord.connect = </Root/VertexColoured/ScaledUV0.outputs:out>
+            string inputs:uaddressmode = "periodic"
+            string inputs:vaddressmode = "periodic"
+            color4f outputs:out
+        }
+
+        def Shader "ColourChannels"
+        {
+            uniform token info:id = "ND_separate4_color4"
+            color4f inputs:in.connect = </Root/VertexColoured/Colour.outputs:out>
+            float outputs:outr
+            float outputs:outg
+            float outputs:outb
+            float outputs:outa
+        }
+
+        def Shader "ColourRGB"
+        {
+            uniform token info:id = "ND_combine3_color3"
+            float inputs:in1.connect = </Root/VertexColoured/ColourChannels.outputs:outr>
+            float inputs:in2.connect = </Root/VertexColoured/ColourChannels.outputs:outg>
+            float inputs:in3.connect = </Root/VertexColoured/ColourChannels.outputs:outb>
+            color3f outputs:out
+        }
+
+        def Shader "Tinted"
+        {
+            uniform token info:id = "ND_multiply_color3"
+            color3f inputs:in1.connect = </Root/VertexColoured/ColourRGB.outputs:out>
+            color3f inputs:in2.connect = </Root/VertexColoured.inputs:Tint>
+            color3f outputs:out
+        }
+
+        # Snow lies where the surface faces up, as upstream: from a normal 0.56 upwards to
+        # solid at 0.6 (Y is up in the scene).
+        def Shader "WorldNormal"
+        {
+            uniform token info:id = "ND_normal_vector3"
+            string inputs:space = "world"
+            vector3f outputs:out
+        }
+
+        def Shader "FacingUp"
+        {
+            uniform token info:id = "ND_dotproduct_vector3"
+            vector3f inputs:in1.connect = </Root/VertexColoured/WorldNormal.outputs:out>
+            vector3f inputs:in2 = (0, 1, 0)
+            float outputs:out
+        }
+
+        def Shader "SnowEdge"
+        {
+            uniform token info:id = "ND_smoothstep_float"
+            float inputs:in.connect = </Root/VertexColoured/FacingUp.outputs:out>
+            float inputs:low = 0.56
+            float inputs:high = 0.6
+            float outputs:out
+        }
+
+        def Shader "Snow"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/VertexColoured/SnowEdge.outputs:out>
+            float inputs:in2.connect = </Root/VertexColoured.inputs:SnowAmount>
+            float outputs:out
+        }
+
+        def Shader "Snowy"
+        {
+            uniform token info:id = "ND_mix_color3"
+            color3f inputs:fg = (0.85, 0.85, 0.85)
+            color3f inputs:bg.connect = </Root/VertexColoured/Tinted.outputs:out>
+            float inputs:mix.connect = </Root/VertexColoured/Snow.outputs:out>
+            color3f outputs:out
+        }
+
+        def Shader "SnowyRoughness"
+        {
+            uniform token info:id = "ND_mix_float"
+            float inputs:fg = 0.6
+            float inputs:bg.connect = </Root/VertexColoured.inputs:Roughness>
+            float inputs:mix.connect = </Root/VertexColoured/Snow.outputs:out>
+            float outputs:out
+        }
+
+        def Shader "SnowyMetallic"
+        {
+            uniform token info:id = "ND_mix_float"
+            float inputs:fg = 0
+            float inputs:bg.connect = </Root/VertexColoured.inputs:Metallic>
+            float inputs:mix.connect = </Root/VertexColoured/Snow.outputs:out>
+            float outputs:out
+        }
+
+        def Shader "VertexColour"
+        {
+            uniform token info:id = "ND_geomcolor_color3"
+            int inputs:index = 0
+            color3f outputs:out
+        }
+
+        def Shader "Albedo"
+        {
+            uniform token info:id = "ND_multiply_color3"
+            color3f inputs:in1.connect = </Root/VertexColoured/Snowy.outputs:out>
+            color3f inputs:in2.connect = </Root/VertexColoured/VertexColour.outputs:out>
+            color3f outputs:out
+        }
+
+        def Shader "Opacity"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/VertexColoured/ColourChannels.outputs:outa>
+            float inputs:in2.connect = </Root/VertexColoured.inputs:OpacityScale>
+            float outputs:out
+        }
+
+        def Shader "Surface"
+        {
+            uniform token info:id = "ND_realitykit_pbr_surfaceshader"
+            color3f inputs:baseColor.connect = </Root/VertexColoured/Albedo.outputs:out>
+            color3f inputs:emissiveColor.connect = </Root/VertexColoured.inputs:Emission>
+            float inputs:roughness.connect = </Root/VertexColoured/SnowyRoughness.outputs:out>
+            float inputs:metallic.connect = </Root/VertexColoured/SnowyMetallic.outputs:out>
+            float inputs:opacity.connect = </Root/VertexColoured/Opacity.outputs:out>
+            float inputs:opacityThreshold.connect = </Root/VertexColoured.inputs:OpacityThreshold>
+            token outputs:out
+        }
+    }
+}

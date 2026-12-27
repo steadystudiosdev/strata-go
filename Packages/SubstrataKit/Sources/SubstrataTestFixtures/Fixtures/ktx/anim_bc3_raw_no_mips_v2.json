@@ -1,0 +1,17 @@
+{
+ "dataSHA256": "9bae0437ce40932433e1bc93174f7b361ac848a9f779180de706e5b284d85207",
+ "dataSize": 128,
+ "format": "bc3RGBAsRGB",
+ "frameCount": 2,
+ "frameDuration": 1.0,
+ "frameSize": 64,
+ "height": 8,
+ "levels": [
+  {
+   "offset": 0,
+   "size": 64
+  }
+ ],
+ "ok": true,
+ "width": 8
+}

@@ -1,0 +1,57 @@
+{
+ "dataSHA256": "d28c84d21761e0f3ba63ca89c06c400d88117d44a76e112a56b61d4f549aaa67",
+ "dataSize": 699064,
+ "format": "bc1RGBsRGB",
+ "frameCount": 1,
+ "frameDuration": 0.0,
+ "frameSize": 699064,
+ "height": 1024,
+ "levels": [
+  {
+   "offset": 0,
+   "size": 524288
+  },
+  {
+   "offset": 524288,
+   "size": 131072
+  },
+  {
+   "offset": 655360,
+   "size": 32768
+  },
+  {
+   "offset": 688128,
+   "size": 8192
+  },
+  {
+   "offset": 696320,
+   "size": 2048
+  },
+  {
+   "offset": 698368,
+   "size": 512
+  },
+  {
+   "offset": 698880,
+   "size": 128
+  },
+  {
+   "offset": 699008,
+   "size": 32
+  },
+  {
+   "offset": 699040,
+   "size": 8
+  },
+  {
+   "offset": 699048,
+   "size": 8
+  },
+  {
+   "offset": 699056,
+   "size": 8
+  }
+ ],
+ "ok": true,
+ "width": 1024
+}

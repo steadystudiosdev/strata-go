@@ -1,0 +1,323 @@
+#usda 1.0
+(
+    defaultPrim = "Root"
+    metersPerUnit = 1
+    upAxis = "Y"
+)
+
+# The material for the ground (TerrainMaterial.swift), as a MaterialX shader graph on
+# RealityKit's lit PBR surface. After the TERRAIN part of upstream's phong_frag_shader: the
+# ground is sediment or vegetation, with beach sand near the water line. Upstream picks
+# between them per pixel from the mask map and the height; here the mesh carries the weights
+# in its vertex colour (TerrainMesh), since they change slowly over the ground:
+#
+#   red = vegetation, green = beach sand, blue = how much darker (wet sand, depth under water)
+#
+#   ground = mix(sediment, vegetation, red)
+#   sand   = sand texture * SandScale          (uv0 * SandUVScale: its tile is twice as wide)
+#   colour = mix(ground, sand, green) * (1 - blue)
+#
+# With SnowAmount 1, snow lies over that wherever it isn't steep. uv1's x says where it may:
+# not on the sea bed (TerrainMesh.snowAllowed).
+def Xform "Root"
+{
+    def Material "Terrain"
+    {
+        asset inputs:SedimentTexture
+        asset inputs:VegetationTexture
+        asset inputs:SandTexture
+        asset inputs:SnowTexture
+        float inputs:SandScale = 2.3
+        float2 inputs:SandUVScale = (0.5, 0.5)
+        float inputs:Roughness = 1
+        float inputs:SnowAmount = 0
+        token outputs:mtlx:surface.connect = </Root/Terrain/Surface.outputs:out>
+        token outputs:realitykit:vertex
+
+        def Shader "UV0"
+        {
+            uniform token info:id = "ND_texcoord_vector2"
+            int inputs:index = 0
+            float2 outputs:out
+        }
+
+        def Shader "SandUV"
+        {
+            uniform token info:id = "ND_multiply_vector2"
+            float2 inputs:in1.connect = </Root/Terrain/UV0.outputs:out>
+            float2 inputs:in2.connect = </Root/Terrain.inputs:SandUVScale>
+            float2 outputs:out
+        }
+
+        def Shader "Sediment"
+        {
+            uniform token info:id = "ND_image_color4"
+            asset inputs:file.connect = </Root/Terrain.inputs:SedimentTexture>
+            float2 inputs:texcoord.connect = </Root/Terrain/UV0.outputs:out>
+            string inputs:uaddressmode = "periodic"
+            string inputs:vaddressmode = "periodic"
+            color4f outputs:out
+        }
+
+        def Shader "SedimentChannels"
+        {
+            uniform token info:id = "ND_separate4_color4"
+            color4f inputs:in.connect = </Root/Terrain/Sediment.outputs:out>
+            float outputs:outr
+            float outputs:outg
+            float outputs:outb
+            float outputs:outa
+        }
+
+        def Shader "SedimentRGB"
+        {
+            uniform token info:id = "ND_combine3_color3"
+            float inputs:in1.connect = </Root/Terrain/SedimentChannels.outputs:outr>
+            float inputs:in2.connect = </Root/Terrain/SedimentChannels.outputs:outg>
+            float inputs:in3.connect = </Root/Terrain/SedimentChannels.outputs:outb>
+            color3f outputs:out
+        }
+
+        def Shader "Vegetation"
+        {
+            uniform token info:id = "ND_image_color4"
+            asset inputs:file.connect = </Root/Terrain.inputs:VegetationTexture>
+            float2 inputs:texcoord.connect = </Root/Terrain/UV0.outputs:out>
+            string inputs:uaddressmode = "periodic"
+            string inputs:vaddressmode = "periodic"
+            color4f outputs:out
+        }
+
+        def Shader "VegetationChannels"
+        {
+            uniform token info:id = "ND_separate4_color4"
+            color4f inputs:in.connect = </Root/Terrain/Vegetation.outputs:out>
+            float outputs:outr
+            float outputs:outg
+            float outputs:outb
+            float outputs:outa
+        }
+
+        def Shader "VegetationRGB"
+        {
+            uniform token info:id = "ND_combine3_color3"
+            float inputs:in1.connect = </Root/Terrain/VegetationChannels.outputs:outr>
+            float inputs:in2.connect = </Root/Terrain/VegetationChannels.outputs:outg>
+            float inputs:in3.connect = </Root/Terrain/VegetationChannels.outputs:outb>
+            color3f outputs:out
+        }
+
+        def Shader "Sand"
+        {
+            uniform token info:id = "ND_image_color4"
+            asset inputs:file.connect = </Root/Terrain.inputs:SandTexture>
+            float2 inputs:texcoord.connect = </Root/Terrain/SandUV.outputs:out>
+            string inputs:uaddressmode = "periodic"
+            string inputs:vaddressmode = "periodic"
+            color4f outputs:out
+        }
+
+        def Shader "SandChannels"
+        {
+            uniform token info:id = "ND_separate4_color4"
+            color4f inputs:in.connect = </Root/Terrain/Sand.outputs:out>
+            float outputs:outr
+            float outputs:outg
+            float outputs:outb
+            float outputs:outa
+        }
+
+        def Shader "SandRGB"
+        {
+            uniform token info:id = "ND_combine3_color3"
+            float inputs:in1.connect = </Root/Terrain/SandChannels.outputs:outr>
+            float inputs:in2.connect = </Root/Terrain/SandChannels.outputs:outg>
+            float inputs:in3.connect = </Root/Terrain/SandChannels.outputs:outb>
+            color3f outputs:out
+        }
+
+        def Shader "BrightSand"
+        {
+            uniform token info:id = "ND_multiply_color3FA"
+            color3f inputs:in1.connect = </Root/Terrain/SandRGB.outputs:out>
+            float inputs:in2.connect = </Root/Terrain.inputs:SandScale>
+            color3f outputs:out
+        }
+
+        def Shader "Weights"
+        {
+            uniform token info:id = "ND_geomcolor_color3"
+            int inputs:index = 0
+            color3f outputs:out
+        }
+
+        def Shader "WeightChannels"
+        {
+            uniform token info:id = "ND_separate3_color3"
+            color3f inputs:in.connect = </Root/Terrain/Weights.outputs:out>
+            float outputs:outr
+            float outputs:outg
+            float outputs:outb
+        }
+
+        def Shader "Ground"
+        {
+            uniform token info:id = "ND_mix_color3"
+            color3f inputs:fg.connect = </Root/Terrain/VegetationRGB.outputs:out>
+            color3f inputs:bg.connect = </Root/Terrain/SedimentRGB.outputs:out>
+            float inputs:mix.connect = </Root/Terrain/WeightChannels.outputs:outr>
+            color3f outputs:out
+        }
+
+        def Shader "WithSand"
+        {
+            uniform token info:id = "ND_mix_color3"
+            color3f inputs:fg.connect = </Root/Terrain/BrightSand.outputs:out>
+            color3f inputs:bg.connect = </Root/Terrain/Ground.outputs:out>
+            float inputs:mix.connect = </Root/Terrain/WeightChannels.outputs:outg>
+            color3f outputs:out
+        }
+
+        def Shader "Lightness"
+        {
+            uniform token info:id = "ND_subtract_float"
+            float inputs:in1 = 1
+            float inputs:in2.connect = </Root/Terrain/WeightChannels.outputs:outb>
+            float outputs:out
+        }
+
+        def Shader "Albedo"
+        {
+            uniform token info:id = "ND_multiply_color3FA"
+            color3f inputs:in1.connect = </Root/Terrain/WithSand.outputs:out>
+            float inputs:in2.connect = </Root/Terrain/Lightness.outputs:out>
+            color3f outputs:out
+        }
+
+        def Shader "UV1"
+        {
+            uniform token info:id = "ND_texcoord_vector2"
+            int inputs:index = 1
+            float2 outputs:out
+        }
+
+        def Shader "UV1Channels"
+        {
+            uniform token info:id = "ND_separate2_vector2"
+            float2 inputs:in.connect = </Root/Terrain/UV1.outputs:out>
+            float outputs:outx
+            float outputs:outy
+        }
+
+        def Shader "SnowAllowed"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Terrain/UV1Channels.outputs:outx>
+            float inputs:in2.connect = </Root/Terrain.inputs:SnowAmount>
+            float outputs:out
+        }
+
+        # Snow lies where the surface faces up, as upstream: from a normal 0.56 upwards to
+        # solid at 0.6 (Y is up in the scene).
+        def Shader "WorldNormal"
+        {
+            uniform token info:id = "ND_normal_vector3"
+            string inputs:space = "world"
+            vector3f outputs:out
+        }
+
+        def Shader "FacingUp"
+        {
+            uniform token info:id = "ND_dotproduct_vector3"
+            vector3f inputs:in1.connect = </Root/Terrain/WorldNormal.outputs:out>
+            vector3f inputs:in2 = (0, 1, 0)
+            float outputs:out
+        }
+
+        def Shader "SnowEdge"
+        {
+            uniform token info:id = "ND_smoothstep_float"
+            float inputs:in.connect = </Root/Terrain/FacingUp.outputs:out>
+            float inputs:low = 0.56
+            float inputs:high = 0.6
+            float outputs:out
+        }
+
+        def Shader "Snow"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Terrain/SnowEdge.outputs:out>
+            float inputs:in2.connect = </Root/Terrain/SnowAllowed.outputs:out>
+            float outputs:out
+        }
+
+        # Where on the snow picture this is: it repeats every 24 m over the scene's ground.
+        def Shader "WorldPosition"
+        {
+            uniform token info:id = "ND_position_vector3"
+            string inputs:space = "world"
+            vector3f outputs:out
+        }
+
+        def Shader "SnowU"
+        {
+            uniform token info:id = "ND_dotproduct_vector3"
+            vector3f inputs:in1.connect = </Root/Terrain/WorldPosition.outputs:out>
+            vector3f inputs:in2 = (0.0416666667, 0, 0)
+            float outputs:out
+        }
+
+        def Shader "SnowV"
+        {
+            uniform token info:id = "ND_dotproduct_vector3"
+            vector3f inputs:in1.connect = </Root/Terrain/WorldPosition.outputs:out>
+            vector3f inputs:in2 = (0, 0, 0.0416666667)
+            float outputs:out
+        }
+
+        def Shader "SnowUV"
+        {
+            uniform token info:id = "ND_combine2_vector2"
+            float inputs:in1.connect = </Root/Terrain/SnowU.outputs:out>
+            float inputs:in2.connect = </Root/Terrain/SnowV.outputs:out>
+            float2 outputs:out
+        }
+
+        def Shader "SnowColour"
+        {
+            uniform token info:id = "ND_image_color3"
+            asset inputs:file.connect = </Root/Terrain.inputs:SnowTexture>
+            float2 inputs:texcoord.connect = </Root/Terrain/SnowUV.outputs:out>
+            string inputs:uaddressmode = "periodic"
+            string inputs:vaddressmode = "periodic"
+            color3f outputs:out
+        }
+
+        def Shader "Snowy"
+        {
+            uniform token info:id = "ND_mix_color3"
+            color3f inputs:fg.connect = </Root/Terrain/SnowColour.outputs:out>
+            color3f inputs:bg.connect = </Root/Terrain/Albedo.outputs:out>
+            float inputs:mix.connect = </Root/Terrain/Snow.outputs:out>
+            color3f outputs:out
+        }
+
+        def Shader "SnowyRoughness"
+        {
+            uniform token info:id = "ND_mix_float"
+            float inputs:fg = 0.6
+            float inputs:bg.connect = </Root/Terrain.inputs:Roughness>
+            float inputs:mix.connect = </Root/Terrain/Snow.outputs:out>
+            float outputs:out
+        }
+
+        def Shader "Surface"
+        {
+            uniform token info:id = "ND_realitykit_pbr_surfaceshader"
+            color3f inputs:baseColor.connect = </Root/Terrain/Snowy.outputs:out>
+            float inputs:roughness.connect = </Root/Terrain/SnowyRoughness.outputs:out>
+            float inputs:metallic = 0
+            token outputs:out
+        }
+    }
+}

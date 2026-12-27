@@ -1,0 +1,36 @@
+{
+ "ok": true,
+ "attributes": [
+  {
+   "type": 0,
+   "componentType": 0,
+   "offset": 0
+  }
+ ],
+ "batches": [
+  {
+   "indicesStart": 0,
+   "numIndices": 3,
+   "materialIndex": 0
+  }
+ ],
+ "indexType": 3,
+ "indexDataSize": 6,
+ "indexDataSHA256": "90c2698921ca9fd02950be353f721888760e33ab5095a21e50f1e4360b6de1a0",
+ "vertexDataSize": 36,
+ "vertexDataSHA256": "7e35bb0272a75a6333e03ff5eb9d507dea5cbe522c35a45c9c5a8b3775ccf43d",
+ "aabbMin": [
+  0.0,
+  0.0,
+  0.0
+ ],
+ "aabbMax": [
+  1.0,
+  1.0,
+  1.0
+ ],
+ "uv0Scale": 1.0,
+ "uv1Scale": 1.0,
+ "hasAnimation": false,
+ "valid": true
+}

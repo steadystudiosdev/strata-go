@@ -1,0 +1,95 @@
+# Xcode
+#
+# gitignore contributors: remember to update Global/Xcode.gitignore, Objective-C.gitignore & Swift.gitignore
+
+## User settings
+xcuserdata/
+
+## Obj-C/Swift specific
+*.hmap
+
+## App packaging
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+## Playgrounds
+timeline.xctimeline
+playground.xcworkspace
+
+# Swift Package Manager
+#
+# Add this line if you want to avoid checking in source code from Swift Package Manager dependencies.
+# Packages/
+# Package.pins
+# Package.resolved
+# *.xcodeproj
+#
+# Xcode automatically generates this directory with a .xcworkspacedata file and xcuserdata
+# hence it is not needed unless you have added a package configuration file to your project
+# .swiftpm
+
+.build/
+
+# CocoaPods
+#
+# We recommend against adding the Pods directory to your .gitignore. However
+# you should judge for yourself, the pros and cons are mentioned at:
+# https://guides.cocoapods.org/using/using-cocoapods.html#should-i-check-the-pods-directory-into-source-control
+#
+# Pods/
+#
+# Add this line if you want to avoid checking in source code from the Xcode workspace
+# *.xcworkspace
+
+# Carthage
+#
+# Add this line if you want to avoid checking in source code from Carthage dependencies.
+# Carthage/Checkouts
+
+Carthage/Build/
+
+# fastlane
+#
+# It is recommended to not store the screenshots in the git repo.
+# Instead, use fastlane to re-generate the screenshots whenever they are needed.
+# For more information about the recommended setup visit:
+# https://docs.fastlane.tools/best-practices/source-control/#source-control
+
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/screenshots/**/*.png
+fastlane/test_output
+
+# Project
+*.xcodeproj/
+DerivedData/
+build/
+.DS_Store
+
+# Swift Package Manager
+.swiftpm/
+
+# Python
+__pycache__/
+*.pyc
+
+# Downloaded by scripts/fetch-assets.sh, not ours to publish (see THIRD_PARTY_ASSETS.md)
+/Packages/SubstrataKit/Sources/SubstrataRender/Avatars/
+/Packages/SubstrataKit/Sources/SubstrataRender/Sounds/
+/Packages/SubstrataKit/Sources/SubstrataRender/Trees/
+/Packages/SubstrataKit/Sources/SubstrataTestFixtures/Fixtures/anim/Floating.subanim
+/Packages/SubstrataKit/Sources/SubstrataTestFixtures/Fixtures/anim/Idle.subanim
+/Packages/SubstrataKit/Sources/SubstrataTestFixtures/Fixtures/anim/Walking.subanim
+/Packages/SubstrataKit/Sources/SubstrataTestFixtures/Fixtures/anim/Waving_1.subanim
+/Packages/SubstrataKit/Sources/SubstrataTestFixtures/Fixtures/basis/Mn6q_gif_6064408626532220094_lod1.basis
+/Packages/SubstrataKit/Sources/SubstrataTestFixtures/Fixtures/bmesh/xbot.bmesh
+/Packages/SubstrataKit/Sources/SubstrataTestFixtures/Fixtures/gltf/meebit_09842_t_solid.glb
+/Packages/SubstrataKit/Sources/SubstrataTestFixtures/Fixtures/images/porsche.gif
+/Packages/SubstrataKit/Sources/SubstrataTestFixtures/Fixtures/ktx/anim_bc1_raw_mips_v2.ktx2
+/Packages/SubstrataKit/Sources/SubstrataTestFixtures/Fixtures/ktx/anim_bc1_raw_non_mult_4_v2.ktx2
+/Packages/SubstrataKit/Sources/SubstrataTestFixtures/Fixtures/ktx/anim_bc1_zstd_mips_v2.ktx2
+/Packages/SubstrataKit/Sources/SubstrataTestFixtures/Fixtures/ktx/anim_bc1_zstd_non_square_v2.ktx2
+/Packages/SubstrataKit/Sources/SubstrataTestFixtures/Fixtures/ktx/anim_bc3_raw_no_mips_v2.ktx2
+/Packages/SubstrataKit/Sources/SubstrataTestFixtures/Fixtures/ktx/anim_bc3_zstd_mips_v2.ktx2
+/Packages/SubstrataKit/Sources/SubstrataTestFixtures/Fixtures/gltf/meebit_09842_t_solid.bmesh

@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<materials>
+	<material>
+		<name>deck</name>
+		<colour_rgb>0.11 0.115 0.13</colour_rgb>
+		<colour_texture_url></colour_texture_url>
+		<emission_rgb>0 0 0</emission_rgb>
+		<emission_texture_url></emission_texture_url>
+		<normal_map_url></normal_map_url>
+		<roughness>
+			<val>0.85</val>
+		</roughness>
+		<metallic_fraction>
+			<val>0</val>
+		</metallic_fraction>
+		<opacity>
+			<val>1</val>
+		</opacity>
+		<tex_matrix>1 0 0 -1</tex_matrix>
+		<emission_lum_flux_or_lum>0</emission_lum_flux_or_lum>
+		<flags>0</flags>
+	</material>
+	<material>
+		<name>shell</name>
+		<colour_rgb>0.93 0.94 0.96</colour_rgb>
+		<colour_texture_url></colour_texture_url>
+		<emission_rgb>0 0 0</emission_rgb>
+		<emission_texture_url></emission_texture_url>
+		<normal_map_url></normal_map_url>
+		<roughness>
+			<val>0.3</val>
+		</roughness>
+		<metallic_fraction>
+			<val>0.1</val>
+		</metallic_fraction>
+		<opacity>
+			<val>1</val>
+		</opacity>
+		<tex_matrix>1 0 0 -1</tex_matrix>
+		<emission_lum_flux_or_lum>0</emission_lum_flux_or_lum>
+		<flags>0</flags>
+	</material>
+	<material>
+		<name>glow</name>
+		<colour_rgb>0.3 0.92 1</colour_rgb>
+		<colour_texture_url></colour_texture_url>
+		<emission_rgb>0.3 0.92 1</emission_rgb>
+		<emission_texture_url></emission_texture_url>
+		<normal_map_url></normal_map_url>
+		<roughness>
+			<val>0.4</val>
+		</roughness>
+		<metallic_fraction>
+			<val>0</val>
+		</metallic_fraction>
+		<opacity>
+			<val>1</val>
+		</opacity>
+		<tex_matrix>1 0 0 -1</tex_matrix>
+		<emission_lum_flux_or_lum>200000</emission_lum_flux_or_lum>
+		<flags>0</flags>
+	</material>
+	<material>
+		<name>pods</name>
+		<colour_rgb>0.42 0.44 0.48</colour_rgb>
+		<colour_texture_url></colour_texture_url>
+		<emission_rgb>0 0 0</emission_rgb>
+		<emission_texture_url></emission_texture_url>
+		<normal_map_url></normal_map_url>
+		<roughness>
+			<val>0.35</val>
+		</roughness>
+		<metallic_fraction>
+			<val>0.9</val>
+		</metallic_fraction>
+		<opacity>
+			<val>1</val>
+		</opacity>
+		<tex_matrix>1 0 0 -1</tex_matrix>
+		<emission_lum_flux_or_lum>0</emission_lum_flux_or_lum>
+		<flags>0</flags>
+	</material>
+</materials>

@@ -1,0 +1,50 @@
+{
+ "ok": true,
+ "width": 256,
+ "height": 286,
+ "depth": 1,
+ "numFrames": 1,
+ "numArrayImages": 0,
+ "hasAlpha": true,
+ "levels": [
+  {
+   "offset": 0,
+   "size": 73728
+  },
+  {
+   "offset": 73728,
+   "size": 18432
+  },
+  {
+   "offset": 92160,
+   "size": 4608
+  },
+  {
+   "offset": 96768,
+   "size": 1152
+  },
+  {
+   "offset": 97920,
+   "size": 320
+  },
+  {
+   "offset": 98240,
+   "size": 64
+  },
+  {
+   "offset": 98304,
+   "size": 16
+  },
+  {
+   "offset": 98320,
+   "size": 16
+  },
+  {
+   "offset": 98336,
+   "size": 16
+  }
+ ],
+ "frameSize": 98352,
+ "dataSize": 98352,
+ "dataSHA256": "fab6b9747fd748e49ead64b59aa931b46851e7b5dd5ba74914207c5eae6a5df7"
+}

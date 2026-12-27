@@ -1,0 +1,79 @@
+{
+ "materialCount": 8,
+ "meshes": [
+  {
+   "aabbMax": [
+    200.0,
+    200.0,
+    110.0
+   ],
+   "aabbMin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "positionsSHA256": "e943b0d96957c1c44bfbb792f077fb553b0d3e8849f5feb92167e8d3da8a9f83",
+   "subsample": 1,
+   "transparent0": false,
+   "triangleCount": 12530,
+   "trianglesSHA256": "64178c7bb08023dae7440c9b5f09d833b519e6dfc2bd7ca5e6ed82a95ee03c74",
+   "vertexCount": 8418
+  },
+  {
+   "aabbMax": [
+    100.0,
+    100.0,
+    55.0
+   ],
+   "aabbMin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "positionsSHA256": "5ff44050f8ef50d82845a856d3be91158e46643dc254f76896d481b048ea760c",
+   "subsample": 2,
+   "transparent0": false,
+   "triangleCount": 9338,
+   "trianglesSHA256": "49f567dd0cb4087144d4acd0437354df30a91c48bcc504fc1a092cf6f0b0f97d",
+   "vertexCount": 6548
+  },
+  {
+   "aabbMax": [
+    50.0,
+    50.0,
+    28.0
+   ],
+   "aabbMin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "positionsSHA256": "76e66890b61eee133327e2146ba837b0c4d49a5ce953ff6c0d56e855beb489f9",
+   "subsample": 4,
+   "transparent0": false,
+   "triangleCount": 2810,
+   "trianglesSHA256": "555554206c486abddaeed9ea4222b0c7803e8eb382c07b612a3ba2ca2b4b49e7",
+   "vertexCount": 2025
+  },
+  {
+   "aabbMax": [
+    200.0,
+    200.0,
+    110.0
+   ],
+   "aabbMin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "positionsSHA256": "2c71bf039ae2031ae2539ef0cddb28947ca245487c12721e9d2293e1e20362eb",
+   "subsample": 1,
+   "transparent0": true,
+   "triangleCount": 12724,
+   "trianglesSHA256": "e4113515c7ba307efdb7fcffffa14ee106a8064588631d4b4fede27f92c91556",
+   "vertexCount": 8430
+  }
+ ],
+ "voxelCount": 366592,
+ "voxelsSHA256": "5d3ec1c1f774d9a97cf2ea023750b67d4455dd8eedb274f60836d8cb916f0a32"
+}

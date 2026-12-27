@@ -1,0 +1,17 @@
+{
+ "dataSHA256": "b6fffc546284477e00c66d577cd7f70c9422245f62f15b1bb3da0b77e1a2b710",
+ "dataSize": 262144,
+ "format": "bc6h",
+ "frameCount": 1,
+ "frameDuration": 0.0,
+ "frameSize": 262144,
+ "height": 512,
+ "levels": [
+  {
+   "offset": 0,
+   "size": 262144
+  }
+ ],
+ "ok": true,
+ "width": 512
+}
