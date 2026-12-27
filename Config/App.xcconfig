@@ -1,0 +1,11 @@
+// Settings each person building the app sets for themselves. Don't change them here: put yours
+// in Config/Local.xcconfig, which git ignores (copy Local.example.xcconfig to start one).
+
+// The app's bundle id. Apple gives each id to one team, so this one can't be signed.
+APP_BUNDLE_ID = com.example.stratago
+
+// Where reports about people are emailed. While it is empty the app offers Block but not
+// Report. The App Store asks apps with chat for both, and to act on a report within 24 hours.
+REPORT_ADDRESS =
+
+#include? "Local.xcconfig"

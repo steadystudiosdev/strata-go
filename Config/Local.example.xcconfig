@@ -1,0 +1,10 @@
+// Copy this to Config/Local.xcconfig and fill in your own. Git ignores the copy.
+// Leave out any line you don't need.
+
+APP_BUNDLE_ID = com.yourname.stratago
+
+// The 10-character team id from developer.apple.com/account or Xcode's Signing & Capabilities.
+DEVELOPMENT_TEAM = ABCDE12345
+
+// An address someone reads every day, if other people will use your build.
+REPORT_ADDRESS = support@example.com

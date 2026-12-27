@@ -1,7 +1,13 @@
-/// Who runs this build of the app. Set these before you give it to other people.
+import Foundation
+
+/// Who runs this build of the app, from `REPORT_ADDRESS` in `Config/Local.xcconfig`.
 enum AppContact {
-    /// Where reports about people are emailed. While it is nil the app offers Block but not
-    /// Report. The App Store asks apps with chat to have both, and to act on a report within
-    /// 24 hours, so use an address someone reads every day.
-    static let reportAddress: String? = nil
+    /// Where reports about people are emailed, or nil when this build has no one to send them
+    /// to: the app then offers Block but not Report.
+    static let reportAddress = address(in: Bundle.main.infoDictionary)
+
+    static func address(in info: [String: Any]?) -> String? {
+        let address = (info?["ReportAddress"] as? String)?.trimmingCharacters(in: .whitespaces) ?? ""
+        return address.isEmpty ? nil : address
+    }
 }

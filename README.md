@@ -62,6 +62,7 @@ And these schemes:
   - `CZstd`, `CMeshopt`, `CBasisu`, `COpenEXR`: the vendored C and C++ libraries
   - `SubstrataTestFixtures`: golden fixtures written by the upstream C++ (tests only)
 - `Tools/GoldenFixtures`: the small C++ tool that writes those fixtures (see its README)
+- `Config/`: the bundle id, team and report address, with your own in `Local.xcconfig`
 - `scripts/`: `fetch-assets.sh`, `device-bench.sh` and the Python helpers that summarise its reports and traces, and `testflight-upload.sh`
 - `SubstrataDocs/`: design notes
 
@@ -124,9 +125,17 @@ You can install the app on your own iPhone (or iPad) with a free Apple ID. A pai
 1. **Sign in to Xcode with your Apple ID.** In Xcode > Settings > Accounts, click **+**, choose Apple ID and sign in. This creates a free "Personal Team".
 2. **Connect the phone with a cable** and unlock it. When the phone asks, tap **Trust This Computer**.
 3. **Turn on Developer Mode on the phone.** It appears in Settings > Privacy & Security > Developer Mode once the phone has been connected to Xcode. Turn it on, let the phone restart, and confirm when it asks.
-4. **Choose a bundle id.** In `project.yml`, change `APP_BUNDLE_ID` from `com.example.stratago` to something of your own (for example `com.yourname.stratago`), then run `xcodegen generate`. Apple gives each id to one team, so the example id can't be signed.
-5. **Set the signing team.** In Xcode, select the `SubstrataClient` project in the navigator, then the `SubstrataClient` target, then **Signing & Capabilities**. Tick **Automatically manage signing** and pick your Personal Team.
-   - The project is generated, so `xcodegen generate` resets this. Pick the team again after each time you regenerate.
+4. **Add your own settings.** Copy the example file, then put your bundle id and team in it:
+
+   ```sh
+   cp Config/Local.example.xcconfig Config/Local.xcconfig
+   ```
+
+   - `APP_BUNDLE_ID`: an id of your own, such as `com.yourname.stratago`. Apple gives each id to one team.
+   - `DEVELOPMENT_TEAM`: your 10-character team id. If you don't know it, delete the line and pick your Personal Team in Xcode instead, under **Signing & Capabilities** for the `SubstrataClient` target. You'd have to pick it again after each `xcodegen generate`.
+   - `REPORT_ADDRESS`: delete the line unless other people will use your build.
+
+   Git ignores `Local.xcconfig`, so your settings stay on your Mac. Run `xcodegen generate` again if you change the project; changes to this file need only a new build.
 
 ### Install and run
 
@@ -174,8 +183,8 @@ Before the first upload:
 
 1. A paid Apple Developer Program membership (a free personal team can't upload). The team id is under Membership details at developer.apple.com/account.
 2. Xcode signed in to that team's Apple ID (Xcode > Settings > Accounts).
-3. An app record in App Store Connect (Apps > + > New App) for your bundle id (`APP_BUNDLE_ID` in `project.yml`). The id is registered automatically the first time Xcode signs for the paid team; if it isn't listed yet, run the script with `--no-upload` once, then create the record.
+3. An app record in App Store Connect (Apps > + > New App) for your bundle id (`APP_BUNDLE_ID` in `Config/Local.xcconfig`). The id is registered automatically the first time Xcode signs for the paid team; if it isn't listed yet, run the script with `--no-upload` once, then create the record.
 4. The Mac unlocked while it runs (signing waits on the login keychain).
-5. If other people will use the build, `AppContact.reportAddress` (`SubstrataClient/App/AppContact.swift`) set to an address someone reads every day. Until then the app offers Block but not Report, and the App Store asks for both.
+5. If other people will use the build, `REPORT_ADDRESS` in `Config/Local.xcconfig` set to an address someone reads every day. Until then the app offers Block but not Report, and the App Store asks for both.
 
 `Info.plist` already answers export compliance (`ITSAppUsesNonExemptEncryption = NO`: only the system's TLS and SHA-256 cache names) and `SubstrataClient/Resources/PrivacyInfo.xcprivacy` lists the "required reason" APIs the app uses. Add to it when new code starts using another one.

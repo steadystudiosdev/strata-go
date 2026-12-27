@@ -33,7 +33,7 @@
 #
 # Options: --device <udid|name> (default: the first connected physical device),
 #          --team <id> (default: $SUBSTRATA_TEAM, else the team in the current .xcodeproj,
-#          remembered in build/bench/team), --out <dir> (default build/bench/<run id>),
+#          else DEVELOPMENT_TEAM in Config/Local.xcconfig, else the last one used), --out <dir> (default build/bench/<run id>),
 #          --label <text> (default: the git commit), --timeout <seconds> (default 300).
 #
 # Results: <out>/report.json, <out>/console.log, and with --profile <out>/time-profile.trace,
@@ -42,7 +42,8 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 ROOT=$PWD
-BUNDLE_ID=$(awk '/APP_BUNDLE_ID:/ {print $2; exit}' project.yml)
+source scripts/config.sh
+BUNDLE_ID=$(setting APP_BUNDLE_ID)
 SCHEME='SubstrataClient (Release)'
 DERIVED=$ROOT/build/DerivedData
 APP=$DERIVED/Build/Products/Release-iphoneos/SubstrataClient.app
@@ -92,6 +93,7 @@ if (( BUILD )); then
   if [[ -z $TEAM && -f SubstrataClient.xcodeproj/project.pbxproj ]]; then
     TEAM=$(grep -m1 -o 'DEVELOPMENT_TEAM = [A-Z0-9]*' SubstrataClient.xcodeproj/project.pbxproj | awk '{print $3}' || true)
   fi
+  [[ -n $TEAM ]] || TEAM=$(setting DEVELOPMENT_TEAM)
   [[ -n $TEAM || ! -f build/bench/team ]] || TEAM=$(<build/bench/team)
   [[ -n $TEAM ]] || { echo "No signing team. Pass --team <id> or set SUBSTRATA_TEAM." >&2; exit 1; }
   mkdir -p build/bench && print -r -- "$TEAM" > build/bench/team

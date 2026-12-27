@@ -5,12 +5,12 @@
 #   scripts/testflight-upload.sh --no-upload       archive and export an .ipa only (build/testflight/)
 #
 # Needs: a paid Apple Developer Program team (a free personal team can't upload), an app
-# record in App Store Connect with the bundle id in project.yml (APP_BUNDLE_ID), Xcode signed in
+# record in App Store Connect with your bundle id (Config/Local.xcconfig), Xcode signed in
 # to that team's Apple ID (Xcode > Settings > Accounts), and the Mac unlocked (signing waits
 # on the login keychain otherwise).
 #
-# Options: --team <id> (default: $SUBSTRATA_RELEASE_TEAM, else remembered in
-#          build/testflight/team), --build <number> (default: date and time, e.g.
+# Options: --team <id> (default: $SUBSTRATA_RELEASE_TEAM, else the last one used,
+#          else DEVELOPMENT_TEAM in Config/Local.xcconfig), --build <number> (default: date and time, e.g.
 #          20261207.1630, so every upload is newer than the last), --no-upload.
 set -euo pipefail
 
@@ -30,6 +30,8 @@ while (( $# )); do
   esac
 done
 [[ -n $TEAM || ! -f $OUT/team ]] || TEAM=$(<"$OUT/team")
+source scripts/config.sh
+[[ -n $TEAM ]] || TEAM=$(setting DEVELOPMENT_TEAM)
 [[ -n $TEAM ]] || { echo "No team. Pass --team <id> (developer.apple.com/account, Membership details)." >&2; exit 1; }
 print -r -- "$TEAM" > "$OUT/team"
 [[ -n $BUILD_NUMBER ]] || BUILD_NUMBER=$(date +%Y%m%d.%H%M)
