@@ -93,3 +93,6 @@ __pycache__/
 /Packages/SubstrataKit/Sources/SubstrataTestFixtures/Fixtures/ktx/anim_bc3_raw_no_mips_v2.ktx2
 /Packages/SubstrataKit/Sources/SubstrataTestFixtures/Fixtures/ktx/anim_bc3_zstd_mips_v2.ktx2
 /Packages/SubstrataKit/Sources/SubstrataTestFixtures/Fixtures/gltf/meebit_09842_t_solid.bmesh
+
+# Your own bundle id, team and report address
+/Config/Local.xcconfig
